@@ -34,19 +34,26 @@ out of the folder you submit):
 
 ```
 GOOGLE_GENAI_USE_VERTEXAI=TRUE
-GOOGLE_CLOUD_PROJECT=<your project ID>
+GOOGLE_CLOUD_PROJECT=<your-gcp-project-id>
 GOOGLE_CLOUD_LOCATION=global
 
-DATASTORE_PROJECT_ID=<your project ID>
+DATASTORE_PROJECT_ID=<your-gcp-project-id>
 DATASTORE_LOCATION=global
-DATASTORE_ENGINE_ID=<your Vertex AI Search app ID>
+DATASTORE_ENGINE_ID=<your-vertex-ai-search-engine-id>
 
-TOOLBOX_URL=<the URL MCP Toolbox prints when it starts>
+TOOLBOX_URL=http://127.0.0.1:5001
 
-MYSQL_HOST=<your Cloud SQL instance's public IP address>
-MYSQL_USER=<mysql user>
-MYSQL_PASSWORD=<mysql password>
+MYSQL_HOST=<your-cloud-sql-public-ip>
+MYSQL_PORT=3306
+MYSQL_DATABASE=<your-database-name>
+MYSQL_USER=<your-database-user>
+MYSQL_PASSWORD=<your-database-password>
 ```
+
+Copy `project/.env-sample` to `project/.env` and replace every placeholder locally.
+Never commit `.env`; the repository ignores `.env` and `.env.*` files. Use
+application-default credentials or a protected credential file instead of a
+hard-coded service-account key.
 
 Use a `GOOGLE_CLOUD_LOCATION` of `global`: the Gemini models this project uses are
 served there. In the course's lab projects, a regional location such as `us-central1`
@@ -99,7 +106,8 @@ Open that address in a new browser tab with `dev-ui/` added at the end.
 
 Submit your `starter` folder as the classroom's **Submit Project** page describes, with
 the screenshots the assessment asks for. Leave your `.env` file out: it holds your
-database password.
+database password. Follow `project/EVIDENCE.md` to collect and name the required
+screenshots.
 
 ## License
 [License](../LICENSE.md)

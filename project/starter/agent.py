@@ -69,14 +69,14 @@ tools = [
 # 5. Create root agent
 # --------------------------------------------------
 
-# Gemini 2.5 Flash is selected for its balance of
-# response speed, tool-calling capability, and cost.
-# It is suitable for interactive customer service.
+# Gemini 4 Hydrogen is selected for interactive customer
+# service because it provides low-latency responses and
+# reliable tool-calling for this multi-tool workflow.
 
 root_agent = Agent(
     name="bettys_bird_boutique_agent",
 
-    model="gemini-2.5-flash",
+    model="gemini-4-hydrogen",
 
     description=(
         "A customer service assistant for Betty's Bird Boutique "

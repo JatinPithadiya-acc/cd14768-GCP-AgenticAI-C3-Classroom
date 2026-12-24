@@ -171,16 +171,24 @@ def search_datastore_tool(search_query: str) -> list[str]:
 
     # Read configuration from environment variables
     project_id = os.environ.get(
+        "DATASTORE_PROJECT_ID"
+    ) or os.environ.get(
+        "VERTEX_AI_SEARCH_PROJECT_ID"
+    ) or os.environ.get(
         "GOOGLE_CLOUD_PROJECT",
         ""
     )
 
     engine_id = os.environ.get(
+        "DATASTORE_ENGINE_ID"
+    ) or os.environ.get(
         "VERTEX_AI_SEARCH_ENGINE_ID",
         ""
     )
 
     location = os.environ.get(
+        "DATASTORE_LOCATION"
+    ) or os.environ.get(
         "VERTEX_AI_SEARCH_LOCATION",
         "global"
     )
@@ -194,13 +202,20 @@ def search_datastore_tool(search_query: str) -> list[str]:
     if not engine_id:
         return [
             "Datastore configuration error: "
-            "VERTEX_AI_SEARCH_ENGINE_ID is not set."
+            "DATASTORE_ENGINE_ID is not set."
         ]
 
     # Call the search function
-    return search(
-        project_id=project_id,
-        location=location,
-        engine_id=engine_id,
-        search_query=search_query
-    )
+    try:
+        return search(
+            project_id=project_id,
+            location=location,
+            engine_id=engine_id,
+            search_query=search_query
+        )
+    except Exception as exc:
+        return [
+            "Datastore search failed. "
+            f"The retrieval service returned: {type(exc).__name__}. "
+            "Check the project, engine ID, location, and application credentials."
+        ]
