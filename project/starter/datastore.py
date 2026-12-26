@@ -1,6 +1,7 @@
 import os
 
 from google.api_core.client_options import ClientOptions
+from google.api_core.exceptions import GoogleAPICallError
 from google.cloud import discoveryengine_v1 as discoveryengine
 
 
@@ -22,7 +23,7 @@ from google.cloud import discoveryengine_v1 as discoveryengine
 def search(
     project_id: str,
     location: str,
-    engine_id: str,
+    data_store_id: str,
     search_query: str,
 ) -> list[str]:
     """
@@ -31,7 +32,7 @@ def search(
     Args:
         project_id: Google Cloud project ID.
         location: Datastore location (global, us, eu).
-        engine_id: Vertex AI Search application ID.
+        data_store_id: Vertex AI Search data store ID.
         search_query: Customer's search query.
 
     Returns:
@@ -56,35 +57,44 @@ def search(
     # Define serving configuration
     serving_config = (
         f"projects/{project_id}/locations/{location}"
-        f"/collections/default_collection"
-        f"/engines/{engine_id}"
-        f"/servingConfigs/default_config"
+        f"/collections/default_collection/dataStores/{data_store_id}"
+        "/servingConfigs/default_search"
     )
 
     # --------------------------------------------------
     # Configure content search specifications
     # --------------------------------------------------
 
-    content_search_spec = {
-        "snippet_spec": {
-            "return_snippet": True
-        },
-        "summary_spec": {
-            "summary_result_count": 3,
-            "include_citations": True
-        }
-    }
+    content_search_spec = discoveryengine.SearchRequest.ContentSearchSpec(
+        snippet_spec=discoveryengine.SearchRequest.ContentSearchSpec.SnippetSpec(
+            return_snippet=True
+        ),
+        summary_spec=discoveryengine.SearchRequest.ContentSearchSpec.SummarySpec(
+            summary_result_count=3,
+            include_citations=True,
+        ),
+    )
 
     # --------------------------------------------------
     # Create search request
     # --------------------------------------------------
 
-    request = {
-        "serving_config": serving_config,
-        "query": search_query,
-        "page_size": 5,
-        "content_search_spec": content_search_spec
-    }
+    request = discoveryengine.SearchRequest(
+        serving_config=serving_config,
+        query=search_query,
+        page_size=5,
+        content_search_spec=content_search_spec,
+        query_expansion_spec=discoveryengine.SearchRequest.QueryExpansionSpec(
+            condition=(
+                discoveryengine.SearchRequest.QueryExpansionSpec.Condition.AUTO
+            )
+        ),
+        spell_correction_spec=(
+            discoveryengine.SearchRequest.SpellCorrectionSpec(
+                mode=discoveryengine.SearchRequest.SpellCorrectionSpec.Mode.AUTO
+            )
+        ),
+    )
 
     # Execute Vertex AI Search
     page_result = client.search(request=request)
@@ -179,7 +189,9 @@ def search_datastore_tool(search_query: str) -> list[str]:
         ""
     )
 
-    engine_id = os.environ.get(
+    data_store_id = os.environ.get(
+        "DATASTORE_ID"
+    ) or os.environ.get(
         "DATASTORE_ENGINE_ID"
     ) or os.environ.get(
         "VERTEX_AI_SEARCH_ENGINE_ID",
@@ -199,10 +211,10 @@ def search_datastore_tool(search_query: str) -> list[str]:
             "GOOGLE_CLOUD_PROJECT is not set."
         ]
 
-    if not engine_id:
+    if not data_store_id:
         return [
             "Datastore configuration error: "
-            "DATASTORE_ENGINE_ID is not set."
+            "DATASTORE_ID is not set."
         ]
 
     # Call the search function
@@ -210,12 +222,12 @@ def search_datastore_tool(search_query: str) -> list[str]:
         return search(
             project_id=project_id,
             location=location,
-            engine_id=engine_id,
+            data_store_id=data_store_id,
             search_query=search_query
         )
-    except Exception as exc:
+    except GoogleAPICallError as exc:
         return [
             "Datastore search failed. "
-            f"The retrieval service returned: {type(exc).__name__}. "
-            "Check the project, engine ID, location, and application credentials."
+            f"The retrieval service returned {type(exc).__name__}: {exc}. "
+            "Check the project, data store ID, location, and application credentials."
         ]

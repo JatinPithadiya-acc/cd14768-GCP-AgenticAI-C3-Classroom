@@ -2,10 +2,12 @@ sources:
   bird_shop_mysql:
     kind: mysql
     host: ${MYSQL_HOST}
-    port: ${MYSQL_PORT}
+    port: ${MYSQL_PORT:3306}
     database: ${MYSQL_DATABASE}
     user: ${MYSQL_USER}
     password: ${MYSQL_PASSWORD}
+    queryParams:
+      tls: preferred
 
 tools:
   search_products:
@@ -14,7 +16,7 @@ tools:
 
     description: >
       Search Betty's Bird Boutique product database
-      to retrieve product names, prices, and availability.
+      to retrieve product names and prices.
       Use this tool when customers ask about purchasing
       birds, bird food, accessories, or other products.
       Returns matching products from the MySQL database.
@@ -29,7 +31,6 @@ tools:
     statement: |
       SELECT
         product_name,
-        price,
-        stock_quantity
+        price
       FROM products
       WHERE product_name LIKE CONCAT('%', ?, '%')

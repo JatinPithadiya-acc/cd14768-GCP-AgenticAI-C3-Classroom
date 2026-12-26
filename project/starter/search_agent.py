@@ -24,13 +24,13 @@ with open(instruction_file_path, "r", encoding="utf-8") as f:
 # 2. Create Google Search Agent
 # --------------------------------------------------
 
-# Gemini 4 Hydrogen provides fast, grounded search answers
-# and supports Google Search in this specialized research agent.
+# Gemini 3.8 Flash provides fast delegated search responses
+# for this specialized bird-research agent.
 
 search_agent = Agent(
     name="bird_information_search_agent",
 
-    model="gemini-4-hydrogen",
+    model="gemini-3.8-flash",
 
     description=(
         "A specialized search agent that uses Google Search "

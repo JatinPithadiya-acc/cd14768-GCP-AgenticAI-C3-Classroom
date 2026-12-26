@@ -39,7 +39,7 @@ GOOGLE_CLOUD_LOCATION=global
 
 DATASTORE_PROJECT_ID=<your-gcp-project-id>
 DATASTORE_LOCATION=global
-DATASTORE_ENGINE_ID=<your-vertex-ai-search-engine-id>
+DATASTORE_ID=<your-vertex-ai-search-data-store-id>
 
 TOOLBOX_URL=http://127.0.0.1:5001
 
@@ -75,19 +75,21 @@ for your platform (Linux AMD64 in the VM Lab). Then, from the `starter` folder:
 
 ```bash
 export $(grep -v '^#' ../.env | xargs)
-/path/to/toolbox --tools-file tools.yaml --enable-api
+/path/to/toolbox --tools-file tools.yaml --enable-api --port 5001
 ```
 
 `--enable-api` turns on the HTTP API that the `toolbox-core` Python client uses. Toolbox
 0.31.0 and later turn it off by default, and without it the agent's tools fail to load
-with `410 Gone`. An older Toolbox rejects the flag: download the current release. Leave
-the server running in its own terminal.
+with `410 Gone`. An older Toolbox rejects the flag: download the current release. The
+explicit `--port 5001` matches `TOOLBOX_URL` in `.env`. Leave the server running in its
+own terminal.
 
 ## Run the agent
 
 From the `project` folder, in a second terminal:
 
 ```bash
+export $(grep -v '^#' .env | xargs)
 adk web
 ```
 
